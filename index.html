@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>马基雅维利人格测试 | Machiavellianism Test</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            min-height: 100vh;
+            color: #e8e8e8;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        /* SVG 动画背景 */
+        .svg-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        /* 页面标题 */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d4af37, #f4e4bc, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: #888;
+            letter-spacing: 3px;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* 开始页面 */
+        .start-page {
+            text-align: center;
+        }
+        
+        .intro-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: #ccc;
+        }
+        
+        .quote {
+            font-style: italic;
+            color: #d4af37;
+            margin: 30px 0;
+            padding: 20px;
+            border-left: 3px solid #d4af37;
+            background: rgba(212, 175, 55, 0.05);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            background: linear-gradient(135deg, #d4af37, #b8941f);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Serif SC', serif;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.4);
+        }
+        
+        /* 测试页面 */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d4af37, #f4e4bc);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .question-number {
+            color: #d4af37;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            padding: 15px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        
+        .option:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+        
+        .option.selected {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: #d4af37;
+        }
+        
+        /* 结果页面 */
+        .result-page {
+            display: none;
+        }
+        
+        .result-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #d4af37;
+        }
+        
+        .score-display {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .score-number {
+            font-size: 4rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, #d4af37, #f4e4bc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .score-label {
+            font-size: 1.2rem;
+            color: #888;
+            margin-top: 10px;
+        }
+        
+        .radar-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 40px;
+        }
+        
+        .result-description {
+            line-height: 1.8;
+            color: #ccc;
+        }
+        
+        .result-section {
+            margin-bottom: 25px;
+        }
+        
+        .result-section h3 {
+            color: #d4af37;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .title {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SVG 背景动画 -->
+    <svg class="svg-bg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+            <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" style="stop-color:#d4af37;stop-opacity:0.1" />
+                <stop offset="100%" style="stop-color:#1a1a2e;stop-opacity:0" />
+            </radialGradient>
+        </defs>
+        <circle cx="500" cy="500" r="400" fill="url(#bgGrad)">
+            <animate attributeName="r" values="350;420;350" dur="8s" repeatCount="indefinite" />
+        </circle>
+        
+        <!-- 装饰性几何图形 -->
+        <g opacity="0.3">
+            <polygon points="100,100 150,50 200,100 150,150" fill="none" stroke="#d4af37" stroke-width="1">
+                <animateTransform attributeName="transform" type="rotate" from="0 150 100" to="360 150 100" dur="20s" repeatCount="indefinite" />
+            </polygon>
+            <polygon points="800,800 850,750 900,800 850,850" fill="none" stroke="#d4af37" stroke-width="1">
+                <animateTransform attributeName="transform" type="rotate" from="360 850 800" to="0 850 800" dur="25s" repeatCount="indefinite" />
+            </polygon>
+        </g>
+        
+        <!-- 浮动粒子 -->
+        <g fill="#d4af37">
+            <circle cx="200" cy="300" r="2" opacity="0.5">
+                <animate attributeName="cy" values="300;280;300" dur="3s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="700" cy="200" r="2" opacity="0.5">
+                <animate attributeName="cy" values="200;220;200" dur="4s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="300" cy="700" r="2" opacity="0.5">
+                <animate attributeName="cy" values="700;680;700" dur="3.5s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="800" cy="600" r="2" opacity="0.5">
+                <animate attributeName="cy" values="600;620;600" dur="4.5s" repeatCount="indefinite" />
+            </circle>
+        </g>
+    </svg>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="title">马基雅维利人格测试</h1>
+            <p class="subtitle">MACHIAVELLIANISM ASSESSMENT</p>
+        </header>
+
+        <!-- 开始页面 -->
+        <div id="startPage" class="card start-page">
+            <div class="intro-text">
+                <p>本测试基于马基雅维利主义心理学理论，评估你在人际互动中的策略倾向、现实态度和权力认知。</p>
+            </div>
+            
+            <div class="quote">
+                "目的总是证明手段的正当性。" —— 尼可罗·马基雅维利
+            </div>
+            
+            <div class="intro-text">
+                <p><strong>测试说明：</strong></p>
+                <p>共20道题目，请根据你的真实想法选择最符合的选项。答案无对错之分，诚实作答才能获得准确结果。</p>
+            </div>
+            
+            <button class="btn" onclick="startTest()">开始测试</button>
+        </div>
+
+        <!-- 测试页面 -->
+        <div id="testPage" class="card hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            
+            <div class="question-number" id="questionNumber">第 1 题 / 共 20 题</div>
+            <div class="question-text" id="questionText"></div>
+            
+            <div class="options" id="optionsContainer"></div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="resultPage" class="card result-page">
+            <h2 class="result-title">测试结果</h2>
+            
+            <div class="score-display">
+                <div class="score-number" id="scoreNumber">0</div>
+                <div class="score-label" id="scoreLabel">马基雅维利指数</div>
+            </div>
+            
+            <div class="radar-container">
+                <svg id="radarChart" viewBox="0 0 400 400" width="100%" height="100%">
+                    <!-- 雷达图将由JS生成 -->
+                </svg>
+            </div>
+            
+            <div class="result-description" id="resultDescription"></div>
+            
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="restartTest()">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 测试题目
+        const questions = [
+            {
+                text: "对他人的最好的假定是他们总是受自身利益驱动。",
+                dimension: " cynicism"
+            },
+            {
+                text: "不把事情告诉别人是明智的，因为别人迟早会用这些信息来对付你。",
+                dimension: "distrust"
+            },
+            {
+                text: "大多数人本质上是善良和仁慈的。",
+                dimension: "cynicism",
+                reverse: true
+            },
+            {
+                text: "永远不要告诉任何人你做某事的真正原因，除非这对你有用。",
+                dimension: "strategy"
+            },
+            {
+                text: "大多数人更容易忘记父亲的去世，而不是财产的损失。",
+                dimension: "cynicism"
+            },
+            {
+                text: "在任何情况下都要保持诚实，即使这会损害你的利益。",
+                dimension: "morality",
+                reverse: true
+            },
+            {
+                text: "奉承大人物是明智的做法。",
+                dimension: "strategy"
+            },
+            {
+                text: "一般来说，如果不是被迫，人们不会努力工作。",
+                dimension: "cynicism"
+            },
+            {
+                text: "使用任何手段来达到你的目标都是可以接受的。",
+                dimension: "morality"
+            },
+            {
+                text: "大多数人是勇敢的。",
+                dimension: "cynicism",
+                reverse: true
+            },
+            {
+                text: "最好假设所有人都有邪恶的一面，一旦有机会就会暴露出来。",
+                dimension: "distrust"
+            },
+            {
+                text: "成功的领导者大多是道德高尚的人。",
+                dimension: "cynicism",
+                reverse: true
+            },
+            {
+                text: "有时候为了得到你想要的东西，你必须稍微调整一下事实。",
+                dimension: "strategy"
+            },
+            {
+                text: "大多数人犯错误主要是因为他们太善良。",
+                dimension: "cynicism"
+            },
+            {
+                text: "在这个世界上，成功的人往往是那些打破规则的人。",
+                dimension: "morality"
+            },
+            {
+                text: "完全信任别人是在自找麻烦。",
+                dimension: "distrust"
+            },
+            {
+                text: "大多数人本质上是懒惰的。",
+                dimension: "cynicism"
+            },
+            {
+                text: "即使是最冷酷无情的人也有善良的一面。",
+                dimension: "cynicism",
+                reverse: true
+            },
+            {
+                text: "在商业谈判中，让对方先透露底线是明智的策略。",
+                dimension: "strategy"
+            },
+            {
+                text: "为了达到重要的目标，有时必须做出一些道德上的妥协。",
+                dimension: "morality"
+            }
+        ];
+
+        // 选项
+        const options = [
+            { text: "非常不同意", value: 1 },
+            { text: "比较不同意", value: 2 },
+            { text: "中立", value: 3 },
+            { text: "比较同意", value: 4 },
+            { text: "非常同意", value: 5 }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+        let scores = {
+            cynicism: 0,
+            distrust: 0,
+            strategy: 0,
+            morality: 0
+        };
+
+        function startTest() {
+            document.getElementById('startPage').classList.add('hidden');
+            document.getElementById('testPage').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `第 ${currentQuestion + 1} 题 / 共 ${questions.length} 题`;
+            document.getElementById('questionText').textContent = question.text;
+            document.getElementById('progressFill').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = option.text;
+                div.onclick = () => selectOption(index);
+                container.appendChild(div);
+            });
+        }
+
+        function selectOption(index) {
+            const question = questions[currentQuestion];
+            let value = options[index].value;
+            
+            if (question.reverse) {
+                value = 6 - value;
+            }
+            
+            answers[currentQuestion] = value;
+            scores[question.dimension] += value;
+            
+            const optionDivs = document.querySelectorAll('.option');
+            optionDivs.forEach((div, i) => {
+                div.classList.toggle('selected', i === index);
+            });
+            
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 300);
+        }
+
+        function showResult() {
+            document.getElementById('testPage').classList.add('hidden');
+            document.getElementById('resultPage').style.display = 'block';
+            
+            const totalScore = answers.reduce((a, b) => a + b, 0);
+            const maxScore = questions.length * 5;
+            const percentage = Math.round((totalScore / maxScore) * 100);
+            
+            animateNumber(percentage);
+            drawRadarChart();
+            generateDescription(percentage);
+        }
+
+        function animateNumber(target) {
+            const element = document.getElementById('scoreNumber');
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.round(current);
+            }, 30);
+        }
+
+        function drawRadarChart() {
+            const svg = document.getElementById('radarChart');
+            const centerX = 200;
+            const centerY = 200;
+            const radius = 120;
+            
+            const dimensions = [
+                { name: '愤世嫉俗', key: 'cynicism', max: 35 },
+                { name: '策略性', key: 'strategy', max: 25 },
+                { name: '道德灵活性', key: 'morality', max: 25 },
+                { name: '不信任', key: 'distrust', max: 15 }
+            ];
+            
+            const numAxes = dimensions.length;
+            const angleSlice = (Math.PI * 2) / numAxes;
+            
+            let svgContent = '';
+            
+            for (let level = 1; level <= 5; level++) {
+                const levelRadius = (radius / 5) * level;
+                let points = '';
+                for (let i = 0; i < numAxes; i++) {
+                    const angle = angleSlice * i - Math.PI / 2;
+                    const x = centerX + levelRadius * Math.cos(angle);
+                    const y = centerY + levelRadius * Math.sin(angle);
+                    points += `${x},${y} `;
+                }
+                svgContent += `<polygon points="${points}" fill="none" stroke="rgba(212, 175, 55, ${0.1 + level * 0.05})" stroke-width="1" />`;
+            }
+            
+            for (let i = 0; i < numAxes; i++) {
+                const angle = angleSlice * i - Math.PI / 2;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                svgContent += `<line x1="${centerX}" y1="${centerY}" x2="${x}" y2="${y}" stroke="rgba(212, 175, 55, 0.3)" stroke-width="1" />`;
+                
+                const labelX = centerX + (radius + 30) * Math.cos(angle);
+                const labelY = centerY + (radius + 30) * Math.sin(angle);
+                svgContent += `<text x="${labelX}" y="${labelY}" text-anchor="middle" dominant-baseline="middle" fill="#d4af37" font-size="14">${dimensions[i].name}</text>`;
+            }
+            
+            let dataPoints = '';
+            for (let i = 0; i < numAxes; i++) {
+                const value = scores[dimensions[i].key];
+                const normalizedValue = value / dimensions[i].max;
+                const angle = angleSlice * i - Math.PI / 2;
+                const x = centerX + radius * normalizedValue * Math.cos(angle);
+                const y = centerY + radius * normalizedValue * Math.sin(angle);
+                dataPoints += `${x},${y} `;
+            }
+            svgContent += `<polygon points="${dataPoints}" fill="rgba(212, 175, 55, 0.3)" stroke="#d4af37" stroke-width="2" />`;
+            
+            for (let i = 0; i < numAxes; i++) {
+                const value = scores[dimensions[i].key];
+                const normalizedValue = value / dimensions[i].max;
+                const angle = angleSlice * i - Math.PI / 2;
+                const x = centerX + radius * normalizedValue * Math.cos(angle);
+                const y = centerY + radius * normalizedValue * Math.sin(angle);
+                svgContent += `<circle cx="${x}" cy="${y}" r="5" fill="#d4af37" />`;
+            }
+            
+            svg.innerHTML = svgContent;
+        }
+
+        function generateDescription(percentage) {
+            const container = document.getElementById('resultDescription');
+            let type, description, strengths, warnings;
+            
+            if (percentage < 35) {
+                type = "理想主义者";
+                description = "你倾向于相信人性本善，重视道德原则，对他人保持信任。你认为真诚和正直比策略和权术更重要。";
+                strengths = "你容易获得他人的信任，建立真诚的人际关系，团队合作能力强。";
+                warnings = "需要注意保护自己，避免被他人利用，在复杂环境中可能需要更多的策略思维。";
+            } else if (percentage < 55) {
+                type = "平衡现实主义者";
+                description = "你在理想和现实之间保持平衡，既重视道德原则，也理解现实的复杂性。你能够灵活应对不同的情境。";
+                strengths = "你既能保持原则，又能适应环境，是很好的团队成员和领导者。";
+                warnings = "在需要果断决策的时刻，要避免过度犹豫。";
+            } else if (percentage < 75) {
+                type = "策略现实主义者";
+                description = "你对人性有较为现实的看法，理解社会互动中的策略性。你能够为了目标灵活调整方法，但仍有基本的底线。";
+                strengths = "你具有很强的适应能力和策略思维，在竞争环境中容易脱颖而出。";
+                warnings = "要注意保持真诚，避免过度算计影响长期关系。";
+            } else {
+                type = "纯粹马基雅维利主义者";
+                description = "你对人性持高度怀疑态度，认为目的可以证明手段。你极其务实，擅长策略性思考，能够为了目标做出艰难的决策。";
+                strengths = "你具有极强的生存能力和竞争优势，在复杂环境中能够迅速崛起。";
+                warnings = "要注意建立真正的信任关系，过度的权术可能会导致孤立。";
+            }
+            
+            container.innerHTML = `
+                <div class="result-section">
+                    <h3>人格类型：${type}</h3>
+                    <p>${description}</p>
+                </div>
+                <div class="result-section">
+                    <h3>优势</h3>
+                    <p>${strengths}</p>
+                </div>
+                <div class="result-section">
+                    <h3>建议</h3>
+                    <p>${warnings}</p>
+                </div>
+            `;
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            answers = [];
+            scores = { cynicism: 0, distrust: 0, strategy: 0, morality: 0 };
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('startPage').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
